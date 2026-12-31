@@ -1,10 +1,17 @@
 package com.civictrack.dto;
+import jakarta.validation.constraints.NotBlank;;
 
 public class ComplaintRequest {
     private int id=1;
-  private String title;
-  private String description;
-  private String location;
+    
+    @NotBlank
+     private String title;
+     
+     @NotBlank
+     private String description;
+
+     @NotBlank
+     private String location;
 
   public ComplaintRequest(){
       

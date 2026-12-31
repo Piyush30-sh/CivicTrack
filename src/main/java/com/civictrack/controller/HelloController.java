@@ -1,8 +1,5 @@
 package com.civictrack.controller;
 
-import java.util.ArrayList;
-
-import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,16 +8,22 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.civictrack.dto.ApiResponse;
 import com.civictrack.dto.ComplaintRequest;
+import com.civictrack.services.ComplaintService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 public class HelloController {
-    private static int nextId = 1;
-    static ArrayList<ComplaintRequest> cl = new ArrayList<>();
+    private final ComplaintService cs;
+
+    public HelloController(ComplaintService css) {
+        this.cs = css;
+    }
 
     @GetMapping("/api/hello")
     public ApiResponse sayhello() {
@@ -28,43 +31,44 @@ public class HelloController {
     }
 
     @PostMapping("/api/complaints")
-    public ResponseEntity<ApiResponse> complaints(@RequestBody ComplaintRequest cr) {
-        if (cr.getTitle() == null || cr.getDescription() == null || cr.getLocation() == null
-                || cr.getDescription().isBlank()
-                || cr.getTitle().isBlank() || cr.getLocation().isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(new ApiResponse("Title, description and location are required", "Failed"));
-        }
-        cr.setId(nextId);
-        nextId++;
-        cl.add(cr);
+    public ResponseEntity<ApiResponse> complaints(@Valid @RequestBody ComplaintRequest cr) {
 
+        cs.addComplaint(cr);
         return ResponseEntity.created(null).body(new ApiResponse("Complaint received successfully", "success"));
     }
 
     @GetMapping("/api/complaints")
     public List<ComplaintRequest> complaintlList() {
-        return cl;
+        return cs.getAllRequests();
     }
 
     @GetMapping("/api/complaints/{id}")
     public ResponseEntity<ComplaintRequest> findid(@PathVariable int id) {
-        for (ComplaintRequest crs : cl) {
-            if (crs.getId() == id) {
-                return ResponseEntity.ok().body(crs);
-            }
+        ComplaintRequest cr = cs.getComplaintById(id);
+        if (cr == null) {
+            return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().body(cr);
     }
 
     @DeleteMapping("/api/complaints/{id}")
     public ResponseEntity<ApiResponse> delcustomer(@PathVariable int id) {
-        for (int i = 0; i < cl.size(); i++) {
-            if (cl.get(i).getId() == id) {
-                cl.remove(i);
-                return ResponseEntity.ok()
-                        .body(new ApiResponse("Complaint With id :" + id + " Remove Successfully !", "Success"));
-            }
+
+        if (cs.deleteComplaint(id)) {
+            return ResponseEntity.ok()
+                    .body(new ApiResponse("Complaint With id :" + id + " Remove Successfully !", "Success"));
+
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/api/complaints/{id}")
+    public ResponseEntity<ComplaintRequest> updateComplaint(@Valid @PathVariable int id,
+            @RequestBody ComplaintRequest crr) {
+
+        ComplaintRequest cr = cs.updateComplaint(id, crr);
+        if (cr != null) {
+            return ResponseEntity.ok().body(cr);
         }
 
         return ResponseEntity.notFound().build();
