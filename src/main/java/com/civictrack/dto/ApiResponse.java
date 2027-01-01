@@ -1,24 +1,31 @@
 package com.civictrack.dto;
 
+import java.util.ArrayList;
 
 public class ApiResponse {
-    private String message;
-    private  String status;
-    public ApiResponse(String msg,String statu){
-      setMessage(msg);
-      setStatus(statu);
+
+    private String status;
+    private Object message;
+
+    public ApiResponse(Object msg, String statu) {
+        SetMessage(msg);
+        setStatus(statu);
     }
-    public void setMessage(String msg){
-          this.message=msg;
+
+    public void SetMessage(Object st) {
+        this.message = st;
     }
-    public String getMessage(){
+
+    public Object getMessage() {
         return message;
     }
-    public void setStatus(String statu){
-          this.status=statu;
+
+    public void setStatus(String statu) {
+        this.status = statu;
 
     }
-    public String getStatus(){
+
+    public String getStatus() {
         return status;
     }
 }

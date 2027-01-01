@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RestController
 public class HelloController {
     private final ComplaintService cs;
-
+    
     public HelloController(ComplaintService css) {
         this.cs = css;
     }
@@ -32,6 +32,7 @@ public class HelloController {
 
     @PostMapping("/api/complaints")
     public ResponseEntity<ApiResponse> complaints(@Valid @RequestBody ComplaintRequest cr) {
+
 
         cs.addComplaint(cr);
         return ResponseEntity.created(null).body(new ApiResponse("Complaint received successfully", "success"));
